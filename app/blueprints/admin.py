@@ -1,4 +1,5 @@
 import datetime
+import json
 import re
 from dataclasses import dataclass, field as dc_field
 from typing import List, Optional
@@ -901,8 +902,12 @@ def message_toggle(item_id):
 def settings():
     require_superadmin()
     if request.method == "POST":
+        images_to_delete = []
         for row in Setting.query.all():
-            if row.field_type in ("image", "video"):
+            if row.field_type == "images":
+                row.value, removed = _save_setting_images(row, request.files)
+                images_to_delete.extend(removed)
+            elif row.field_type in ("image", "video"):
                 upload = request.files.get(f"file_{row.key}")
                 if upload and getattr(upload, "filename", ""):
                     path = save_upload(upload, subdir="settings")
@@ -915,12 +920,53 @@ def settings():
                 row.value = request.form.get(f"value_{row.key}", row.value)
 
         db.session.commit()
+        for path in images_to_delete:
+            delete_upload(path)
         flash("Ajustes guardados correctamente.", "success")
         return redirect(url_for("admin.settings"))
 
     return render_template(
         "admin/settings.html", sections=get_settings_by_section()
     )
+
+
+def _setting_image_values(value):
+    """Lee las rutas de imagen guardadas como JSON, tolerando valores antiguos."""
+    try:
+        values = json.loads(value or "[]")
+    except (TypeError, ValueError):
+        values = []
+    if isinstance(values, str):
+        values = [values]
+    return [item for item in values if isinstance(item, str) and item.strip()]
+
+
+def _save_setting_images(row, files):
+    """Mantiene las imágenes existentes, agrega cargas nuevas y procesa bajas."""
+    existing = _setting_image_values(row.value)
+    remove_indexes = set()
+    for value in request.form.getlist(f"remove_{row.key}"):
+        try:
+            remove_indexes.add(int(value))
+        except (TypeError, ValueError):
+            continue
+
+    retained = [path for i, path in enumerate(existing) if i not in remove_indexes]
+    removed = [existing[index] for index in remove_indexes if 0 <= index < len(existing)]
+
+    for upload in files.getlist(f"file_{row.key}"):
+        filename = getattr(upload, "filename", "") or ""
+        extension = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+        if not filename:
+            continue
+        if extension not in {"png", "jpg", "jpeg", "gif", "webp"}:
+            flash("Solo se permiten imágenes PNG, JPG, GIF o WEBP.", "error")
+            continue
+        path = save_upload(upload, subdir="settings")
+        if path:
+            retained.append(path)
+
+    return json.dumps(retained, ensure_ascii=False), removed
 
 
 # --------------------------------------------------------------------------

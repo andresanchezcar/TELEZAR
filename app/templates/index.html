@@ -3,6 +3,10 @@
 
 {% block content %}
 {% set home_video = settings.get('home_video') %}
+{% set hero_images = settings.get('hero_images') | json_list %}
+{% if not hero_images and settings.get('hero_image') %}{% set hero_images = [settings.get('hero_image')] %}{% endif %}
+{% set about_images = settings.get('about_images') | json_list %}
+{% if not about_images and settings.get('about_image') %}{% set about_images = [settings.get('about_image')] %}{% endif %}
 {% if home_video %}
 <section class="hero-video-full">
   <video class="hero-bg-video" data-hero-video
@@ -33,8 +37,9 @@
         <li><svg class="icon"><use href="/static/img/icons.svg#check"></use></svg> {{ t('hero_highlight_3') }}</li>
       </ul>
     </div>
-    <div class="hero-visual">
-      <img src="{{ settings.get('hero_image') or url_for('static', filename='img/Laboratorio.jpg') }}" alt="Redes y fibra optica">
+    <div class="hero-visual image-rotator" data-image-rotator>
+      {% for image in hero_images %}<img src="{{ image }}" alt="Redes y fibra optica"{% if loop.first %} class="is-active"{% endif %}>{% endfor %}
+      {% if not hero_images %}<img src="{{ url_for('static', filename='img/Laboratorio.jpg') }}" alt="Redes y fibra optica" class="is-active">{% endif %}
     </div>
   </div>
 </section>
@@ -66,7 +71,10 @@
 <section class="section section-alt">
   <div class="container split">
     <div class="split-media">
-      <img src="{{ settings.get('about_image') or url_for('static', filename='img/about.svg') }}" alt="Equipo Telezar">
+      <div class="about-image-rotator image-rotator" data-image-rotator>
+        {% for image in about_images %}<img src="{{ image }}" alt="Equipo Telezar"{% if loop.first %} class="is-active"{% endif %}>{% endfor %}
+        {% if not about_images %}<img src="{{ url_for('static', filename='img/about.svg') }}" alt="Equipo Telezar" class="is-active">{% endif %}
+      </div>
       <div class="split-badge">
         <strong>{{ settings.get('about_badge_number', '+10') }}</strong>
         <span>{{ settings.get('about_badge_text', 'anos de experiencia') }}</span>

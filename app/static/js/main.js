@@ -43,6 +43,61 @@
     onScroll();
   }
 
+  document.querySelectorAll("[data-image-rotator]").forEach(function (rotator) {
+    var images = rotator.querySelectorAll("img");
+    if (images.length < 2) return;
+    var active = Array.prototype.findIndex.call(images, function (image) {
+      return image.classList.contains("is-active");
+    });
+    if (active < 0) active = 0;
+    var dots = document.createElement("div");
+    dots.className = "image-rotator-dots";
+    dots.setAttribute("role", "group");
+    dots.setAttribute("aria-label", "Seleccionar imagen");
+
+    var showImage = function (index) {
+      images[active].classList.remove("is-active");
+      images[active].setAttribute("aria-hidden", "true");
+      dots.children[active].classList.remove("is-active");
+      dots.children[active].setAttribute("aria-pressed", "false");
+      active = index;
+      images[active].classList.add("is-active");
+      images[active].setAttribute("aria-hidden", "false");
+      dots.children[active].classList.add("is-active");
+      dots.children[active].setAttribute("aria-pressed", "true");
+    };
+
+    Array.prototype.forEach.call(images, function (image, index) {
+      image.setAttribute("aria-hidden", index === active ? "false" : "true");
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "image-rotator-dot";
+      dot.setAttribute("aria-label", "Ver imagen " + (index + 1));
+      dot.setAttribute("aria-pressed", index === active ? "true" : "false");
+      if (index === active) dot.classList.add("is-active");
+      dot.addEventListener("click", function () { showImage(index); });
+      dots.appendChild(dot);
+    });
+    rotator.appendChild(dots);
+
+    var timer = null;
+    var start = function () {
+      if (timer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      timer = window.setInterval(function () {
+        showImage((active + 1) % images.length);
+      }, 6500);
+    };
+    var stop = function () {
+      window.clearInterval(timer);
+      timer = null;
+    };
+    rotator.addEventListener("mouseenter", stop);
+    rotator.addEventListener("mouseleave", start);
+    rotator.addEventListener("focusin", stop);
+    rotator.addEventListener("focusout", start);
+    start();
+  });
+
   document.querySelectorAll(".toast-close").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var toast = btn.closest(".toast");

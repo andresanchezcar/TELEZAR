@@ -12,6 +12,11 @@ env/
 # Clave secreta generada automaticamente
 instance/.secret_key
 
+# Base de datos SQLite local (no subir a Git para no sobreescribir el servidor)
+instance/*.db
+*.sqlite3
+*.db
+
 # Cache de graficas generadas (matplotlib)
 instance/chart_cache/
 

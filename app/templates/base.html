@@ -50,7 +50,7 @@
         "telephone": "{{ settings.get('phone') or settings.get('phone2') or '' }}",
         {% if settings.get('address') %}"address": { "@type": "PostalAddress", "streetAddress": "{{ settings.get('address') }}" },{% endif %}
         "openingHours": "{{ settings.get('schedule') or '' }}",
-        "sameAs": [{% for s in ['facebook', 'twitter', 'linkedin'] if settings.get(s) %}"{{ settings.get(s) }}"{% if not loop.last %},{% endif %}{% endfor %}]
+        "sameAs": [{% for s in ['facebook', 'instagram', 'tiktok', 'twitter', 'youtube', 'linkedin', 'telegram', 'pinterest', 'threads', 'snapchat', 'discord', 'twitch'] if settings.get(s) %}"{{ settings.get(s) }}"{% if not loop.last %},{% endif %}{% endfor %}]
       }
     ]
   }
@@ -70,9 +70,9 @@
         <a href="mailto:{{ settings.get('email_general', '') }}">{{ settings.get('email_general', '') }}</a>
       </span>
       <span class="topbar-socials">
-        {% if settings.get('facebook') %}<a href="{{ settings.get('facebook') }}" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon"><use href="/static/img/icons.svg#facebook"></use></svg></a>{% endif %}
-        {% if settings.get('twitter') %}<a href="{{ settings.get('twitter') }}" target="_blank" rel="noopener" aria-label="Twitter"><svg class="icon"><use href="/static/img/icons.svg#twitter"></use></svg></a>{% endif %}
-        {% if settings.get('linkedin') %}<a href="{{ settings.get('linkedin') }}" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon"><use href="/static/img/icons.svg#linkedin"></use></svg></a>{% endif %}
+        {% for key, label, icon in [('facebook', 'Facebook', 'facebook'), ('instagram', 'Instagram', 'instagram'), ('tiktok', 'TikTok', 'tiktok'), ('twitter', 'X', 'x-twitter'), ('youtube', 'YouTube', 'youtube'), ('linkedin', 'LinkedIn', 'linkedin'), ('telegram', 'Telegram', 'telegram'), ('pinterest', 'Pinterest', 'pinterest'), ('threads', 'Threads', 'threads'), ('snapchat', 'Snapchat', 'snapchat'), ('discord', 'Discord', 'discord'), ('twitch', 'Twitch', 'twitch')] %}
+          {% if settings.get(key) %}<a href="{{ settings.get(key) }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }}"><svg class="icon"><use href="/static/img/icons.svg#{{ icon }}"></use></svg></a>{% endif %}
+        {% endfor %}
       </span>
     </div>
   </div>
@@ -134,9 +134,9 @@
         <img class="footer-logo" src="{{ settings.get('site_logo') or url_for('static', filename='img/logo.png') }}" alt="{{ settings.get('site_name') }}">
         <p>{{ settings.get('footer_text', '') }}</p>
         <div class="footer-socials">
-          {% if settings.get('facebook') %}<a href="{{ settings.get('facebook') }}" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon"><use href="/static/img/icons.svg#facebook"></use></svg></a>{% endif %}
-          {% if settings.get('twitter') %}<a href="{{ settings.get('twitter') }}" target="_blank" rel="noopener" aria-label="Twitter"><svg class="icon"><use href="/static/img/icons.svg#twitter"></use></svg></a>{% endif %}
-          {% if settings.get('linkedin') %}<a href="{{ settings.get('linkedin') }}" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon"><use href="/static/img/icons.svg#linkedin"></use></svg></a>{% endif %}
+          {% for key, label, icon in [('facebook', 'Facebook', 'facebook'), ('instagram', 'Instagram', 'instagram'), ('tiktok', 'TikTok', 'tiktok'), ('twitter', 'X', 'x-twitter'), ('youtube', 'YouTube', 'youtube'), ('linkedin', 'LinkedIn', 'linkedin'), ('telegram', 'Telegram', 'telegram'), ('pinterest', 'Pinterest', 'pinterest'), ('threads', 'Threads', 'threads'), ('snapchat', 'Snapchat', 'snapchat'), ('discord', 'Discord', 'discord'), ('twitch', 'Twitch', 'twitch')] %}
+            {% if settings.get(key) %}<a href="{{ settings.get(key) }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }}"><svg class="icon"><use href="/static/img/icons.svg#{{ icon }}"></use></svg></a>{% endif %}
+          {% endfor %}
           <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="icon"><use href="/static/img/icons.svg#whatsapp"></use></svg></a>
         </div>
       </div>

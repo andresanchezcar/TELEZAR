@@ -2,7 +2,7 @@
 {% block title %}{{ t('btn_busca_certificado') }} — {{ settings.get('site_name', 'Telezar Comunicaciones') }}{% endblock %}
 
 {% block content %}
-<section class="page-hero">
+<section class="page-hero certificates-hero" style="--certificate-bg: url('{{ settings.get('cert_background') or url_for('static', filename='img/Laboratorio.jpg') }}')">
   <div class="container">
     <nav class="breadcrumbs"><a href="{{ url_for('public.index') }}">{{ t('bread_inicio') }}</a> <span>/</span> {{ t('bread_certificados') }}</nav>
     <h1>{{ settings.get('cert_title', 'Genera tu certificado') }}</h1>

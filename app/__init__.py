@@ -76,6 +76,59 @@ def init_database(app):
         db.session.commit()
 
         _backfill_user_roles()
+        ensure_settings()
+
+
+def ensure_settings():
+    """Agrega ajustes nuevos y migra los antiguos a su version multiple.
+
+    Es idempotente: conserva los valores ya guardados y solo crea las claves
+    que falten, de modo que al desplegar nuevas versiones del sitio los
+    ajustes aparezcan en el panel sin tener que editar la base de datos.
+    """
+    import json
+
+    from app.models import Setting
+    from app.settings_spec import LEGACY_SETTINGS, SETTINGS
+
+    rows = {s.key: s for s in Setting.query.all()}
+    spec = {key: (label, section, ftype) for key, label, section, ftype, _ in SETTINGS}
+    changed = False
+
+    # Migra los ajustes antiguos de una sola imagen al nuevo campo multiple.
+    for old, new in LEGACY_SETTINGS.items():
+        old_row = rows.get(old)
+        if old_row is None:
+            continue
+        new_row = rows.get(new)
+        if new_row is None and new in spec:
+            label, section, ftype = spec[new]
+            old_value = (old_row.value or "").strip()
+            value = json.dumps([old_value], ensure_ascii=False) if old_value else ""
+            new_row = Setting(
+                key=new, label=label, section=section, field_type=ftype, value=value
+            )
+            db.session.add(new_row)
+            rows[new] = new_row
+        elif new_row is not None and not (new_row.value or "").strip():
+            old_value = (old_row.value or "").strip()
+            if old_value:
+                new_row.value = json.dumps([old_value], ensure_ascii=False)
+        db.session.delete(old_row)
+        rows.pop(old, None)
+        changed = True
+
+    for key, label, section, ftype, value in SETTINGS:
+        if key in rows:
+            continue
+        db.session.add(
+            Setting(key=key, label=label, section=section, field_type=ftype, value=value)
+        )
+        rows[key] = True
+        changed = True
+
+    if changed:
+        db.session.commit()
 
 
 def _backfill_user_roles():
@@ -171,6 +224,19 @@ def register_template_helpers(app):
         ctx = base_context()
         ctx["current_year"] = datetime.utcnow().year
         return ctx
+
+    @app.template_filter("json_list")
+    def json_list(value):
+        """Convierte un valor JSON (lista) guardado en un ajuste en una lista."""
+        import json
+
+        if isinstance(value, (list, tuple)):
+            return list(value)
+        try:
+            data = json.loads(value or "[]")
+        except (ValueError, TypeError):
+            return []
+        return data if isinstance(data, list) else []
 
     @app.template_filter("money")
     def money(value):

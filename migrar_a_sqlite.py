@@ -14,10 +14,7 @@ os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance")
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-MYSQL_URL = (
-    "mysql+pymysql://root:Matthias1987*@172.28.3.38:3306/"
-    "telezarcomunicaciones?charset=utf8mb4"
-)
+MYSQL_URL = os.environ.get("MYSQL_URL")
 SQLITE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance", "telezarcomunicaciones.db")
 SQLITE_URL = "sqlite:///" + SQLITE_PATH
 
@@ -43,6 +40,8 @@ MODELOS = [
 
 
 def main():
+    if not MYSQL_URL:
+        raise SystemExit("Defina MYSQL_URL como variable de entorno antes de ejecutar esta migración.")
     origen = create_engine(MYSQL_URL)
     destino = create_engine(SQLITE_URL)
 
