@@ -6,14 +6,14 @@
   <title>Iniciar sesion — Panel Telezar</title>
   <link rel="icon" href="{{ settings.get('favicon', '/static/img/logo.png') }}">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css', v=asset_v) }}">
 </head>
 <body class="login-body">
   <div class="login-card">
     <img class="login-logo" src="{{ settings.get('site_logo') or url_for('static', filename='img/logo.png') }}" alt="Telezar">
-    <h1>Panel de administracion</h1>
-    <p class="login-sub">Ingrese sus credenciales para gestionar el contenido del sitio.</p>
+    <!-- <h1>Panel de administracion</h1>
+    <p class="login-sub">Ingrese sus credenciales para gestionar el contenido del sitio.</p> -->
 
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
