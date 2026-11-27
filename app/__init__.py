@@ -119,7 +119,18 @@ def ensure_settings():
         changed = True
 
     for key, label, section, ftype, value in SETTINGS:
-        if key in rows:
+        row = rows.get(key)
+        if row is not None and not isinstance(row, bool):
+            if row.field_type != ftype or row.label != label or row.section != section:
+                row.field_type = ftype
+                row.label = label
+                row.section = section
+                changed = True
+            if ftype == "images" and row.value:
+                val = (row.value or "").strip()
+                if val and not (val.startswith("[") and val.endswith("]")):
+                    row.value = json.dumps([val], ensure_ascii=False)
+                    changed = True
             continue
         db.session.add(
             Setting(key=key, label=label, section=section, field_type=ftype, value=value)
@@ -230,13 +241,22 @@ def register_template_helpers(app):
         """Convierte un valor JSON (lista) guardado en un ajuste en una lista."""
         import json
 
+        if not value:
+            return []
         if isinstance(value, (list, tuple)):
             return list(value)
+        val = str(value).strip()
         try:
-            data = json.loads(value or "[]")
+            data = json.loads(val)
+            if isinstance(data, list):
+                return data
+            if isinstance(data, str) and data:
+                return [data]
         except (ValueError, TypeError):
-            return []
-        return data if isinstance(data, list) else []
+            pass
+        if val.startswith("/") or val.startswith("http"):
+            return [val]
+        return []
 
     @app.template_filter("money")
     def money(value):
