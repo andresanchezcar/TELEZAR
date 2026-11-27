@@ -932,13 +932,22 @@ def settings():
 
 def _setting_image_values(value):
     """Lee las rutas de imagen guardadas como JSON, tolerando valores antiguos."""
+    if not value:
+        return []
+    if isinstance(value, (list, tuple)):
+        return [item for item in value if isinstance(item, str) and item.strip()]
+    val = str(value).strip()
     try:
-        values = json.loads(value or "[]")
+        values = json.loads(val)
+        if isinstance(values, list):
+            return [item for item in values if isinstance(item, str) and item.strip()]
+        if isinstance(values, str) and values.strip():
+            return [values.strip()]
     except (TypeError, ValueError):
-        values = []
-    if isinstance(values, str):
-        values = [values]
-    return [item for item in values if isinstance(item, str) and item.strip()]
+        pass
+    if val:
+        return [val]
+    return []
 
 
 def _save_setting_images(row, files):
